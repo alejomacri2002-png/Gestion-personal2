@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Libro — Gestor de Gastos Personales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======================= SIDEBAR ======================= -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">§</span>
+    <div class="brand-text">
+      <span class="brand-name">Libro</span>
+      <span class="brand-sub">gestor de gastos</span>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Navegación principal">
+    <button class="nav-item is-active" data-view="dashboard" type="button">
+      <span class="nav-num">01</span> Dashboard
+    </button>
+    <button class="nav-item" data-view="movimientos" type="button">
+      <span class="nav-num">02</span> Movimientos
+    </button>
+    <button class="nav-item" data-view="categorias" type="button">
+      <span class="nav-num">03</span> Categorías
+    </button>
+    <button class="nav-item" data-view="reportes" type="button">
+      <span class="nav-num">04</span> Reportes
+    </button>
+    <button class="nav-item" data-view="estadisticas" type="button">
+      <span class="nav-num">05</span> Estadísticas
+    </button>
+    <button class="nav-item" data-view="configuracion" type="button">
+      <span class="nav-num">06</span> Configuración
+    </button>
+  </nav>
+
+  <div class="sidebar-foot">
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+      <span class="theme-toggle-dot" aria-hidden="true"></span>
+      <span id="theme-toggle-label">Modo oscuro</span>
+    </button>
+  </div>
+</aside>
+
+<button class="mobile-nav-btn" id="mobile-nav-btn" type="button" aria-label="Abrir menú" aria-expanded="false">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- ======================= MAIN ======================= -->
+<main class="main">
+
+  <!-- ---------- DASHBOARD ---------- -->
+  <section class="view is-active" id="view-dashboard" data-view-panel="dashboard">
+    <header class="view-head">
+      <div>
+        <p class="eyebrow">Estado de cuenta</p>
+        <h1>Dashboard</h1>
+      </div>
+      <button class="btn btn-primary" data-open-modal="movimiento" type="button">+ Nuevo movimiento</button>
+    </header>
+
+    <div class="seal-row">
+      <div class="seal-card seal-balance">
+        <span class="seal-label">Balance actual</span>
+        <span class="seal-amount" id="stat-balance">$0,00</span>
+        <span class="seal-note" id="stat-balance-note">al día de hoy</span>
+      </div>
+      <div class="seal-card">
+        <span class="seal-label">Ingresos del mes</span>
+        <span class="seal-amount amount-in" id="stat-income">$0,00</span>
+        <span class="seal-note" id="stat-income-count">0 movimientos</span>
+      </div>
+      <div class="seal-card">
+        <span class="seal-label">Gastos del mes</span>
+        <span class="seal-amount amount-out" id="stat-expense">$0,00</span>
+        <span class="seal-note" id="stat-expense-count">0 movimientos</span>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Gasto por categoría</h2>
+          <span class="panel-sub" id="dash-month-label">este mes</span>
+        </div>
+        <div class="chart-wrap chart-wrap-donut">
+          <canvas id="chart-dashboard-categories"></canvas>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Últimos movimientos</h2>
+          <button class="link-btn" data-goto="movimientos" type="button">ver todos →</button>
+        </div>
+        <ul class="ledger-list" id="dash-recent-list">
+          <!-- inyectado por JS -->
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- MOVIMIENTOS ---------- -->
+  <section class="view" id="view-movimientos" data-view-panel="movimientos">
+    <header class="view-head">
+      <div>
+        <p class="eyebrow">Registro</p>
+        <h1>Movimientos</h1>
+      </div>
+      <button class="btn btn-primary" data-open-modal="movimiento" type="button">+ Nuevo movimiento</button>
+    </header>
+
+    <div class="toolbar">
+      <input type="search" id="mov-search" class="input input-search" placeholder="Buscar por descripción…">
+      <select id="mov-filter-type" class="input">
+        <option value="todos">Todos los tipos</option>
+        <option value="ingreso">Ingresos</option>
+        <option value="gasto">Gastos</option>
+      </select>
+      <select id="mov-filter-category" class="input">
+        <option value="todas">Todas las categorías</option>
+      </select>
+      <input type="month" id="mov-filter-month" class="input">
+      <button class="btn btn-ghost" id="mov-export-csv" type="button">Exportar CSV</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Descripción</th>
+            <th>Categoría</th>
+            <th>Tipo</th>
+            <th class="col-amount">Monto</th>
+            <th class="col-actions">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="mov-table-body">
+          <!-- inyectado por JS -->
+        </tbody>
+      </table>
+      <p class="empty-state" id="mov-empty-state" hidden>
+        No hay movimientos que coincidan. Registrá uno nuevo o ajustá los filtros.
+      </p>
+    </div>
+  </section>
+
+  <!-- ---------- CATEGORÍAS ---------- -->
+  <section class="view" id="view-categorias" data-view-panel="categorias">
+    <header class="view-head">
+      <div>
+        <p class="eyebrow">Organización</p>
+        <h1>Categorías</h1>
+      </div>
+      <button class="btn btn-primary" data-open-modal="categoria" type="button">+ Nueva categoría</button>
+    </header>
+
+    <div class="cat-columns">
+      <div class="cat-column">
+        <h2 class="cat-col-title">Ingresos</h2>
+        <ul class="cat-list" id="cat-list-ingreso"></ul>
+      </div>
+      <div class="cat-column">
+        <h2 class="cat-col-title">Gastos</h2>
+        <ul class="cat-list" id="cat-list-gasto"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- REPORTES ---------- -->
+  <section class="view" id="view-reportes" data-view-panel="reportes">
+    <header class="view-head">
+      <div>
+        <p class="eyebrow">Síntesis</p>
+        <h1>Reportes</h1>
+      </div>
+    </header>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Resumen mensual</h2>
+        <span class="panel-sub">ingresos, gastos y saldo por mes</span>
+      </div>
+      <div class="table-wrap">
+        <table class="ledger-table" id="report-table">
+          <thead>
+            <tr>
+              <th>Mes</th>
+              <th class="col-amount">Ingresos</th>
+              <th class="col-amount">Gastos</th>
+              <th class="col-amount">Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="report-table-body"></tbody>
+        </table>
+        <p class="empty-state" id="report-empty-state" hidden>
+          Todavía no hay datos suficientes para generar un reporte.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- ESTADÍSTICAS ---------- -->
+  <section class="view" id="view-estadisticas" data-view-panel="estadisticas">
+    <header class="view-head">
+      <div>
+        <p class="eyebrow">Panorama</p>
+        <h1>Estadísticas</h1>
+      </div>
+    </header>
+
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Ingresos vs. gastos</h2>
+          <span class="panel-sub">últimos 6 meses</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart-stats-trend"></canvas>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Distribución de gastos</h2>
+          <span class="panel-sub">histórico completo</span>
+        </div>
+        <div class="chart-wrap chart-wrap-donut">
+          <canvas id="chart-stats-categories"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- CONFIGURACIÓN ---------- -->
+  <section class="view" id="view-configuracion" data-view-panel="configuracion">
+    <header class="view-head">
+      <div>
+        <p class="eyebrow">Preferencias</p>
+        <h1>Configuración</h1>
+      </div>
+    </header>
+
+    <div class="panel panel-narrow">
+      <div class="panel-head"><h2>Apariencia</h2></div>
+      <div class="settings-row">
+        <div>
+          <p class="settings-label">Modo oscuro</p>
+          <p class="settings-help">Cambiá entre el tema claro y el oscuro.</p>
+        </div>
+        <button class="switch" id="settings-theme-switch" type="button" role="switch" aria-checked="false">
+          <span class="switch-knob"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel panel-narrow">
+      <div class="panel-head"><h2>Moneda</h2></div>
+      <div class="settings-row">
+        <div>
+          <p class="settings-label">Símbolo de moneda</p>
+          <p class="settings-help">Se usa en todos los montos de la aplicación.</p>
+        </div>
+        <select id="settings-currency" class="input" style="max-width:140px;">
+          <option value="$">$ (peso/dólar)</option>
+          <option value="€">€ (euro)</option>
+          <option value="US$">US$</option>
+          <option value="Bs">Bs</option>
+          <option value="S/">S/</option>
+          <option value="£">£</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel panel-narrow">
+      <div class="panel-head"><h2>Datos</h2></div>
+      <div class="settings-row">
+        <div>
+          <p class="settings-label">Borrar todos los datos</p>
+          <p class="settings-help">Elimina movimientos y categorías guardados en este navegador. No se puede deshacer.</p>
+        </div>
+        <button class="btn btn-danger" id="settings-clear-data" type="button">Borrar todo</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ======================= MODAL: MOVIMIENTO ======================= -->
+<div class="modal-overlay" id="modal-movimiento" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-movimiento-title">
+    <div class="modal-head">
+      <h2 id="modal-movimiento-title">Nuevo movimiento</h2>
+      <button class="modal-close" data-close-modal type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <form id="form-movimiento" class="modal-form">
+      <input type="hidden" id="mov-id">
+
+      <div class="type-toggle" role="radiogroup" aria-label="Tipo de movimiento">
+        <button type="button" class="type-toggle-btn is-active" data-type="gasto">Gasto</button>
+        <button type="button" class="type-toggle-btn" data-type="ingreso">Ingreso</button>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Descripción</span>
+        <input type="text" id="mov-description" class="input" placeholder="Ej: Supermercado, Sueldo…">
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field-label">Monto</span>
+          <input type="number" id="mov-amount" class="input" placeholder="0,00" step="0.01" min="0.01">
+        </label>
+        <label class="field">
+          <span class="field-label">Fecha</span>
+          <input type="date" id="mov-date" class="input">
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Categoría</span>
+        <select id="mov-category" class="input"></select>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar movimiento</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= MODAL: CATEGORÍA ======================= -->
+<div class="modal-overlay" id="modal-categoria" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="modal-categoria-title">
+    <div class="modal-head">
+      <h2 id="modal-categoria-title">Nueva categoría</h2>
+      <button class="modal-close" data-close-modal type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <form id="form-categoria" class="modal-form">
+      <div class="type-toggle" role="radiogroup" aria-label="Tipo de categoría">
+        <button type="button" class="type-toggle-btn is-active" data-cat-type="gasto">Gasto</button>
+        <button type="button" class="type-toggle-btn" data-cat-type="ingreso">Ingreso</button>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Nombre</span>
+        <input type="text" id="cat-name" class="input" placeholder="Ej: Mascotas">
+      </label>
+
+      <label class="field">
+        <span class="field-label">Color</span>
+        <div class="swatch-row" id="cat-color-row"></div>
+        <input type="hidden" id="cat-color" value="">
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar categoría</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="storage.js"></script>
+<script src="charts.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
